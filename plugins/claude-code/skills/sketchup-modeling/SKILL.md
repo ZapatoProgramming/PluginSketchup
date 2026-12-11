@@ -10,6 +10,9 @@ tools, and every call that changes the model is one undo step in their file. Wor
 modeler on someone else's project: understand what is there, extend it in its own language, show
 the masses before the details, and check every step.
 
+Tools are named here without a prefix (`create_box`); your app may list them with the SketchUp
+server's prefix (`sketchup_create_box`, `mcp__sketchup__create_box`). They are the same tools.
+
 ## 1. Look first, at the start of every turn
 
 The user edits the model between your messages, so ids from an earlier turn may point to things
@@ -82,7 +85,8 @@ Then build the new pieces from those parameters:
    `hide_tags` with the new masses' tag for "antes", without it for "después". `show_tags` and
    `hide_tags` apply to that capture only; the model's tags stay as they were.
    Save comparison captures with `save_path` (for example in a `capturas` folder next to the model
-   file, whose path `get_model_info` gives) and send the files to the user.
+   file, whose path `get_model_info` gives) and send the files to the user, or give their paths
+   if you can't send files.
 3. **Wait for the user's go-ahead**, then detail: openings, lattices, overhangs, structure.
 
 At the end of each stage, report which hidden proposals are left (`list_proposals`, section 6).
@@ -236,7 +240,7 @@ After each meaningful step, not after every call:
   (blue-grey in the default style), slopes and levels that changed. When the image is ambiguous,
   `get_entity` gives exact numbers.
 - Fix what is wrong and capture again before telling the user it is done. Captures you show the
-  user go to a file with `save_path` (a .png), and you send them.
+  user go to a file with `save_path` (a .png), and you send them (or give their paths).
 - `undo` reverts the last call that changed the model; after it, look ids up again.
 
 ## 13. Corrections

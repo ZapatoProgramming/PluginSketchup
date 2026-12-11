@@ -22241,7 +22241,7 @@ function toError(value) {
 // package.json
 var package_default = {
   name: "sketchup-agent-bridge-mcp",
-  version: "0.8.1",
+  version: "0.9.0",
   description: "MCP server that lets Claude drive SketchUp through the Agent Bridge extension.",
   private: true,
   type: "module",
