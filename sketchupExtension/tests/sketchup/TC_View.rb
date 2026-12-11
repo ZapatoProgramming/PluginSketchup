@@ -70,4 +70,9 @@ class TC_View < TestUp::TestCase
     assert_raises(AgentBridge::Protocol::EntityNotFound) { call('capture_view', hide_tags: ['Nope']) }
     assert_raises(AgentBridge::Protocol::InvalidParams) { call('capture_view', show_tags: ['Nuevo'], hide_tags: ['Nuevo']) }
   end
+
+  def test_capture_save_path_outside_the_allowed_folders_is_refused
+    assert_raises(AgentBridge::Protocol::InvalidParams) { call('capture_view', save_path: '/etc/agent_bridge.png') }
+    assert_raises(AgentBridge::Protocol::InvalidParams) { call('capture_view', save_path: '//servidor/compartido/iso.png') }
+  end
 end

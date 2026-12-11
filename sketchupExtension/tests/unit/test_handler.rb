@@ -86,4 +86,20 @@ class TestHandler < Minitest::Test
     assert_equal(-32_600, error['code'])
     assert_equal 'Line too long', error['message']
   end
+
+  def test_accepts_only_lines_that_start_a_json_object
+    subject = handler { nil }
+
+    assert subject.accepts?('{"jsonrpc":"2.0","method":"ping","id":1}')
+    assert subject.accepts?('  {"jsonrpc":"2.0"}')
+    refute subject.accepts?('POST / HTTP/1.1')
+    refute subject.accepts?('GET /?q={} HTTP/1.1')
+    refute subject.accepts?("\xFF{".b)
+  end
+
+  def test_foreign_line_response_is_invalid_request
+    error = JSON.parse(handler { nil }.foreign_line_response)['error']
+
+    assert_equal(-32_600, error['code'])
+  end
 end

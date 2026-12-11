@@ -2,6 +2,7 @@
 
 require_relative 'base'
 require_relative 'copying'
+require_relative '../support/paths'
 
 module AgentBridge
   module Commands
@@ -50,7 +51,7 @@ module AgentBridge
 
       desc 'Load a component from a .skp file on this computer (a tree, a person or furniture ' \
            'downloaded from 3D Warehouse, a library item...) and place it. path is the full path of ' \
-           'the .skp; a file loaded before is reused. position and rotation work as in ' \
+           'the .skp on this computer (network paths are refused); a file loaded before is reused. position and rotation work as in ' \
            'place_component; without position the component is only loaded (see list_components). ' \
            'size is its width, depth and height, to check the scale.'
       mutates
@@ -192,6 +193,8 @@ module AgentBridge
       end
 
       def load_definition!(path)
+        invalid!('path cannot be a network path; copy the file to this computer first', path: path) if Support::Paths.network?(path)
+
         file = File.expand_path(path)
         invalid!('path must point to a .skp file', path: path) unless File.extname(file).casecmp('.skp').zero?
         not_found!('file', file) unless File.file?(file)

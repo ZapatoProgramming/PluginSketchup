@@ -16,7 +16,7 @@ Hoy funciona con Claude (la aplicación de escritorio y Claude Code).
   acepta extensiones.
 - La aplicación de escritorio de Claude, con tu cuenta iniciada. Se descarga
   en claude.ai/download.
-- El zip de SketchUp Agent Bridge (por ejemplo SketchUp-Agent-Bridge-0.8.0.zip).
+- El zip de SketchUp Agent Bridge (por ejemplo SketchUp-Agent-Bridge-0.8.1.zip).
   Descomprímelo con doble clic: verás tres carpetas numeradas, una por paso.
 
 ### Paso 1. SketchUp

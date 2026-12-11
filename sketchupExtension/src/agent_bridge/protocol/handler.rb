@@ -30,6 +30,19 @@ module AgentBridge
         JsonRpc.failure(nil, InvalidRequest.new('Line too long'))
       end
 
+      # Every JSON-RPC request is a JSON object, so its line starts with "{".
+      # Anything else is not one of our clients: above all an HTTP request
+      # that a web page sent to this port, whose JSON body must never run.
+      # The server answers foreign_line_response and closes the connection
+      # without reading further lines.
+      def accepts?(line)
+        line.b.match?(/\A[ \t]*\{/n)
+      end
+
+      def foreign_line_response
+        JsonRpc.failure(nil, InvalidRequest.new('not a JSON-RPC request; closing the connection'))
+      end
+
       private
 
       def dispatch(request)

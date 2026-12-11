@@ -4,6 +4,7 @@ require 'base64'
 require 'fileutils'
 require 'tmpdir'
 require_relative 'base'
+require_relative '../support/paths'
 
 module AgentBridge
   module Commands
@@ -13,7 +14,8 @@ module AgentBridge
            '(a .png path) the file is also kept there; otherwise it is deleted after reading. ' \
            'show_tags and hide_tags change tag visibility for this capture only; the model is left ' \
            'as it was. For a before/after pair in the same view, capture twice without moving the ' \
-           'camera: once hiding the tag of the new work, once showing it.'
+           'camera: once hiding the tag of the new work, once showing it. save_path must be inside ' \
+           'the user\'s home folder, the model\'s folder or the temporary folder.'
       param :width, :integer, default: 1280, min: 16, max: 8192
       param :height, :integer, default: 720, min: 16, max: 8192
       param :transparent, :boolean, default: false
@@ -65,8 +67,20 @@ module AgentBridge
 
       def checked_save_path(save_path)
         invalid!('save_path must end in .png', param: 'save_path') unless File.extname(save_path).casecmp('.png').zero?
+        invalid!('save_path cannot be a network path', param: 'save_path') if Support::Paths.network?(save_path)
 
-        File.expand_path(save_path)
+        path = File.expand_path(save_path)
+        roots = capture_roots
+        return path if Support::Paths.inside?(path, roots)
+
+        invalid!("save_path must be inside one of these folders: #{roots.join(', ')}", param: 'save_path', allowed: roots)
+      end
+
+      # Where captures may be written: the user's home, the model's folder
+      # (which may sit on another drive) and the temporary folder.
+      def capture_roots
+        model_path = model.path.to_s
+        [Dir.home, model_path.empty? ? nil : File.dirname(model_path), Dir.tmpdir].compact.uniq
       end
 
       def temporary_path

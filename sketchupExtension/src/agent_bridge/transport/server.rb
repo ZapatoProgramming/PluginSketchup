@@ -13,7 +13,8 @@ module AgentBridge
       HOST = '127.0.0.1'
       DEFAULT_PORT = 9876
 
-      # @param handler [#call(line) -> String|nil, #oversized_line_response]
+      # @param handler [#call(line) -> String|nil, #accepts?(line),
+      #   #oversized_line_response, #foreign_line_response]
       def initialize(handler:, logger:, port: DEFAULT_PORT,
                      max_line_bytes: Connection::DEFAULT_MAX_LINE_BYTES)
         @handler = handler
@@ -88,6 +89,11 @@ module AgentBridge
 
       def service(connection)
         connection.read_lines.each do |line|
+          unless @handler.accepts?(line)
+            reject(connection)
+            break
+          end
+
           response = @handler.call(line)
           connection.send_line(response) if response
         end
@@ -99,6 +105,15 @@ module AgentBridge
         connection.close
       ensure
         connection.flush unless connection.closed?
+      end
+
+      # A client that does not speak the protocol (a browser, a port scanner)
+      # gets one error line and is disconnected; the rest of what it sent is
+      # never handled.
+      def reject(connection)
+        connection.send_line(@handler.foreign_line_response)
+        connection.close_after_flush!
+        @logger.info('closed a connection that does not speak JSON-RPC (a web page or another program?)')
       end
     end
   end

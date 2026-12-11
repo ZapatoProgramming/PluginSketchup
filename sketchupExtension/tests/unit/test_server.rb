@@ -17,8 +17,16 @@ class TestServer < Minitest::Test
       @behaviour.call(line)
     end
 
+    def accepts?(line)
+      !line.start_with?('POST ', 'GET ')
+    end
+
     def oversized_line_response
       'TOO LONG'
+    end
+
+    def foreign_line_response
+      'FOREIGN'
     end
   end
 
@@ -126,6 +134,17 @@ class TestServer < Minitest::Test
 
     assert_equal ['TOO LONG'], read_lines(client, 1)
     tick_until { eof?(client) }
+  end
+
+  def test_foreign_client_is_closed_before_its_body_runs
+    handled = []
+    start_server { |line| handled << line && line }
+    client = connect
+    client.write("POST / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n{\"method\":\"delete_entities\"}\n")
+
+    assert_equal ['FOREIGN'], read_lines(client, 1)
+    tick_until { eof?(client) }
+    assert_empty handled
   end
 
   def test_reset_connection_is_dropped

@@ -1,6 +1,6 @@
 {
   "name": "sketchup",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Draw, change and look at the SketchUp model you have open, live: the SketchUp tools, a modeling skill, and a design-partner skill that proposes options like an architect colleague. Needs SketchUp 2026 with the Agent Bridge extension (agent_bridge.rbz).",
   "author": {
     "name": "Agent Bridge"

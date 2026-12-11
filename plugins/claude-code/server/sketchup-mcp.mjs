@@ -22241,7 +22241,7 @@ function toError(value) {
 // package.json
 var package_default = {
   name: "sketchup-agent-bridge-mcp",
-  version: "0.8.0",
+  version: "0.8.1",
   description: "MCP server that lets Claude drive SketchUp through the Agent Bridge extension.",
   private: true,
   type: "module",
@@ -22398,7 +22398,7 @@ var BridgeClient = class {
 
 // src/catalog.json
 var catalog_default = {
-  extension_version: "0.6.0",
+  extension_version: "0.6.1",
   commands: [
     {
       name: "activate_scene",
@@ -22498,7 +22498,7 @@ var catalog_default = {
     },
     {
       name: "capture_view",
-      description: "Render the current view to a PNG and return it base64-encoded. With save_path (a .png path) the file is also kept there; otherwise it is deleted after reading. show_tags and hide_tags change tag visibility for this capture only; the model is left as it was. For a before/after pair in the same view, capture twice without moving the camera: once hiding the tag of the new work, once showing it.",
+      description: "Render the current view to a PNG and return it base64-encoded. With save_path (a .png path) the file is also kept there; otherwise it is deleted after reading. show_tags and hide_tags change tag visibility for this capture only; the model is left as it was. For a before/after pair in the same view, capture twice without moving the camera: once hiding the tag of the new work, once showing it. save_path must be inside the user's home folder, the model's folder or the temporary folder.",
       mutates: false,
       params: [
         {
@@ -23365,7 +23365,7 @@ var catalog_default = {
     },
     {
       name: "load_component",
-      description: "Load a component from a .skp file on this computer (a tree, a person or furniture downloaded from 3D Warehouse, a library item...) and place it. path is the full path of the .skp; a file loaded before is reused. position and rotation work as in place_component; without position the component is only loaded (see list_components). size is its width, depth and height, to check the scale.",
+      description: "Load a component from a .skp file on this computer (a tree, a person or furniture downloaded from 3D Warehouse, a library item...) and place it. path is the full path of the .skp on this computer (network paths are refused); a file loaded before is reused. position and rotation work as in place_component; without position the component is only loaded (see list_components). size is its width, depth and height, to check the scale.",
       mutates: true,
       params: [
         {

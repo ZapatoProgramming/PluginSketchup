@@ -259,4 +259,8 @@ class TC_Organize < TestUp::TestCase
     copy = call('copy_entities', ids: [inner['id']], within_id: second['id'], vector: [0, 3, 0])['copies'].first
     assert_equal [5.0, 3.0, 0.0], copy['bounds']['min']
   end
+
+  def test_load_component_refuses_network_paths
+    assert_raises(Protocol::InvalidParams) { call('load_component', path: '//servidor/compartido/arbol.skp') }
+  end
 end
