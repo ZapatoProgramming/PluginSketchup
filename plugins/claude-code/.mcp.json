@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sketchup": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/sketchup-mcp.mjs"]
+    }
+  }
+}

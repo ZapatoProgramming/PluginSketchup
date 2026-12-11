@@ -1,0 +1,15 @@
+.DS_Store
+.superpowers/
+sketchupExtension/dist/
+
+# Proyecto de prueba del usuario (modelo, respaldo y capturas)
+Pruebas/
+
+# Material de referencia de Trimble
+HC-QRC2026.0-ES-LA-SU-Windows.pdf
+
+# Zip de instalación (release.sh)
+/dist/
+
+# Planes y especificaciones de trabajo (solo locales)
+docs/superpowers/

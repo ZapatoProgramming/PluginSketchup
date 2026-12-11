@@ -1,0 +1,1495 @@
+{
+  "extension_version": "0.6.0",
+  "commands": [
+    {
+      "name": "activate_scene",
+      "description": "Switch to a scene.",
+      "mutates": false,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "apply_material",
+      "description": "Paint entities with a material, or remove it: material null returns them to Default. On faces, side picks front, back or both; groups, components and edges take it as a whole. Only paint when the user asked for materials or colors.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing"
+        },
+        {
+          "name": "material",
+          "type": "string",
+          "required": true,
+          "nullable": true
+        },
+        {
+          "name": "side",
+          "type": "enum",
+          "required": false,
+          "default": "front",
+          "values": [
+            "front",
+            "back",
+            "both"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "array_copies",
+      "description": "Linear array: add count copies of a group or component instance, each one offset further by offset [dx, dy, dz] (copy n sits at n × offset from the original, which stays). Copies keep the name and material; they keep the tag unless tag is given, which puts each copy and everything inside it on that tag (as in copy_entities). Copies belong to proposal, or to no proposal when it is omitted. offset is in model coordinates.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        },
+        {
+          "name": "count",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 1000
+        },
+        {
+          "name": "offset",
+          "type": "displacement",
+          "required": true
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "assign_tag",
+      "description": "Assign a tag to entities.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing"
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "capture_view",
+      "description": "Render the current view to a PNG and return it base64-encoded. With save_path (a .png path) the file is also kept there; otherwise it is deleted after reading. show_tags and hide_tags change tag visibility for this capture only; the model is left as it was. For a before/after pair in the same view, capture twice without moving the camera: once hiding the tag of the new work, once showing it.",
+      "mutates": false,
+      "params": [
+        {
+          "name": "width",
+          "type": "integer",
+          "required": false,
+          "default": 1280,
+          "min": 16,
+          "max": 8192
+        },
+        {
+          "name": "height",
+          "type": "integer",
+          "required": false,
+          "default": 720,
+          "min": 16,
+          "max": 8192
+        },
+        {
+          "name": "transparent",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "save_path",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "show_tags",
+          "type": "strings",
+          "required": false
+        },
+        {
+          "name": "hide_tags",
+          "type": "strings",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "check_clashes",
+      "description": "Clash check between groups and components: the given ids (they may sit in different groups) or every group and component in the active context. crossing: pairs that share volume; with SketchUp Pro and two solids, volume is the exact shared volume and exact: true, otherwise only their bounding boxes were compared (exact: false, which can be a false alarm for L-shaped pieces). touching: pairs in contact (boxes meeting within tolerance) without sharing volume. box_overlap_only: pairs whose boxes overlap but whose solids share no volume, such as a piece in the corner of an L. Changes nothing.",
+      "mutates": false,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": false,
+          "kind": "container",
+          "min": 2
+        },
+        {
+          "name": "tolerance",
+          "type": "length",
+          "required": false,
+          "default": "1mm"
+        }
+      ]
+    },
+    {
+      "name": "check_orphans",
+      "description": "Pieces left in the void. isolated: groups or components (walls, columns, beams...) that touch no other volume and have nothing above them. floating: their chain of touching pieces never reaches the ground (height_above_ground says how far up the chain starts). below_ground: they go under the ground level (depth says how far). Checks the pieces of proposal, or the given ids, or else every visible group and component at the top of the active context, against the visible pieces there. ground: the ground level, z = 0 by default. Contacts use bounding boxes, so a piece in the corner of an L-shaped group counts as touching it. Trees, people and furniture standing alone show up as isolated. Changes nothing.",
+      "mutates": false,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": false,
+          "kind": "container"
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "ground",
+          "type": "length",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "tolerance",
+          "type": "length",
+          "required": false,
+          "default": "1mm"
+        },
+        {
+          "name": "within_id",
+          "type": "entity_id",
+          "required": false,
+          "kind": "container"
+        }
+      ]
+    },
+    {
+      "name": "copy_entities",
+      "description": "Duplicate groups or component instances with a transformation, to reuse what the model already has (a roof, a bay, a wall, a column, a facade module) instead of redrawing it. The sources may sit inside other groups (a wall inside a wing); the copies always land in the active context. Each copy is scaled, mirrored and rotated about center, then moved by vector; several ids move as one block. center defaults to the middle of their combined bounds. Copies keep name, tag and material. A copied group gets its own definition, so editing it leaves the original alone; component copies stay linked to their definition. A mirrored group copy has the mirror built into its geometry and its faces turned the right way (faces_reversed counts them); mirrored_components counts component copies left mirrored. within_id: the copy that holds the sources, when they are inside a component with several copies. tag puts each copy and everything inside it on that tag, so nothing keeps the original's tag (a component copy whose contents carry other tags gets its own definition: made_unique counts them). Copies belong to proposal, or to no proposal when it is omitted, never to the original's. Model coordinates.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "container"
+        },
+        {
+          "name": "vector",
+          "type": "displacement",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "rotation",
+          "type": "angle",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "axis",
+          "type": "vector",
+          "required": false,
+          "default": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "center",
+          "type": "point",
+          "required": false
+        },
+        {
+          "name": "scale",
+          "type": "scale",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "mirror",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "x",
+            "y",
+            "z"
+          ]
+        },
+        {
+          "name": "within_id",
+          "type": "entity_id",
+          "required": false,
+          "kind": "container"
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "create_arc",
+      "description": "Draw an arc (edges only). Angles in degrees, measured from x_axis around normal.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "center",
+          "type": "point",
+          "required": true
+        },
+        {
+          "name": "radius",
+          "type": "length",
+          "required": true,
+          "positive": true
+        },
+        {
+          "name": "start_angle",
+          "type": "angle",
+          "required": true
+        },
+        {
+          "name": "end_angle",
+          "type": "angle",
+          "required": true
+        },
+        {
+          "name": "normal",
+          "type": "vector",
+          "required": false,
+          "default": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "x_axis",
+          "type": "vector",
+          "required": false,
+          "default": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "segments",
+          "type": "integer",
+          "required": false,
+          "default": 12,
+          "min": 1,
+          "max": 999
+        }
+      ]
+    },
+    {
+      "name": "create_box",
+      "description": "Create a box: a width (x) by depth (y) rectangle at origin, extruded up by height. By default it is wrapped in a group whose origin is the box corner.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "origin",
+          "type": "point",
+          "required": true
+        },
+        {
+          "name": "width",
+          "type": "length",
+          "required": true,
+          "positive": true
+        },
+        {
+          "name": "depth",
+          "type": "length",
+          "required": true,
+          "positive": true
+        },
+        {
+          "name": "height",
+          "type": "length",
+          "required": true,
+          "positive": true
+        },
+        {
+          "name": "as_group",
+          "type": "boolean",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "create_circle",
+      "description": "Draw a circle as a polygon of `segments` edges, filled with a face unless fill is false.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "center",
+          "type": "point",
+          "required": true
+        },
+        {
+          "name": "radius",
+          "type": "length",
+          "required": true,
+          "positive": true
+        },
+        {
+          "name": "normal",
+          "type": "vector",
+          "required": false,
+          "default": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "segments",
+          "type": "integer",
+          "required": false,
+          "default": 24,
+          "min": 3,
+          "max": 999
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "create_component",
+      "description": "Turn entities of the active context into a component instance with a new definition. If the name is taken, SketchUp-style numbering is added. Its insertion point is the min corner of its bounds, as with SketchUp's Make Component.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "create_extrusion",
+      "description": "Extrude a flat outline into a new group in one call (no loose face is left behind). points: 3 or more, in order around the outline, all on one plane. The face looks up, or for a vertical outline to the side given by the point order (counter-clockwise seen from that side), unless normal says otherwise; a positive distance extrudes that way.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "points",
+          "type": "points",
+          "required": true,
+          "min": 3
+        },
+        {
+          "name": "distance",
+          "type": "length",
+          "required": true,
+          "nonzero": true
+        },
+        {
+          "name": "normal",
+          "type": "vector",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "create_face",
+      "description": "Create a planar face from 3 or more points, in order around the boundary.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "points",
+          "type": "points",
+          "required": true,
+          "min": 3
+        }
+      ]
+    },
+    {
+      "name": "create_group",
+      "description": "Group entities of the active context into a new group.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "create_line",
+      "description": "Draw connected edges through the given points (a polyline).",
+      "mutates": true,
+      "params": [
+        {
+          "name": "points",
+          "type": "points",
+          "required": true,
+          "min": 2
+        }
+      ]
+    },
+    {
+      "name": "create_material",
+      "description": "Create a solid-color material. alpha is the opacity, from 0 (invisible) to 1 (opaque).",
+      "mutates": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "color",
+          "type": "color",
+          "required": true
+        },
+        {
+          "name": "alpha",
+          "type": "number",
+          "required": false,
+          "default": 1.0,
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "name": "create_polygon",
+      "description": "Draw a regular polygon inscribed in a circle of the given radius, filled unless fill is false.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "center",
+          "type": "point",
+          "required": true
+        },
+        {
+          "name": "radius",
+          "type": "length",
+          "required": true,
+          "positive": true
+        },
+        {
+          "name": "sides",
+          "type": "integer",
+          "required": true,
+          "min": 3,
+          "max": 999
+        },
+        {
+          "name": "normal",
+          "type": "vector",
+          "required": false,
+          "default": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "create_rectangle",
+      "description": "Draw a rectangle face. origin is a corner; width runs along the plane x axis and height along its y axis (on the ground: x and y). The face normal matches normal.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "origin",
+          "type": "point",
+          "required": true
+        },
+        {
+          "name": "width",
+          "type": "length",
+          "required": true,
+          "positive": true
+        },
+        {
+          "name": "height",
+          "type": "length",
+          "required": true,
+          "positive": true
+        },
+        {
+          "name": "normal",
+          "type": "vector",
+          "required": false,
+          "default": [
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "create_scene",
+      "description": "Create a scene that captures the current view (camera, style, visible tags). The scene keeps the tag visibility of this moment: hidden_tags lists the tags it hides, so check with list_tags first that none is hidden only for temporary work.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "create_slab",
+      "description": "Create a slab as a new group: points (3 or more, in order, on one plane, which may be sloped) are its top surface, and the slab hangs below it with thickness measured perpendicular to that surface. For floors, flat or sloped roofs and ramps. Returns the slope in degrees.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "points",
+          "type": "points",
+          "required": true,
+          "min": 3
+        },
+        {
+          "name": "thickness",
+          "type": "length",
+          "required": true,
+          "positive": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "create_tag",
+      "description": "Create a tag.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "color",
+          "type": "color",
+          "required": false
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "delete_entities",
+      "description": "Delete entities. Deleting an edge also deletes the faces it bounds.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing"
+        }
+      ]
+    },
+    {
+      "name": "delete_scene",
+      "description": "Delete a scene.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "delete_tag",
+      "description": "Delete a tag. Its entities move to Untagged.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "explode",
+      "description": "Explode a group or component instance into its loose entities.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        }
+      ]
+    },
+    {
+      "name": "find_adjacent",
+      "description": "Groups and components that touch or overlap a given one: what depends on it (cuts, extensions, beams resting on it) and should be updated or hidden with it before it is replaced. crossing: they share volume (with SketchUp Pro and solids volume is exact and exact: true; otherwise only boxes were compared). touching: in contact without sharing volume. box_overlap_only: their boxes overlap but the solids do not, as near an L-shaped piece; look before trusting it. deep: true also looks inside other groups (a beam inside a wing), not only at the top of the active context. Hidden pieces are left out unless include_hidden. within_id: the copy that holds id, when it is inside a component with several copies. Changes nothing.",
+      "mutates": false,
+      "params": [
+        {
+          "name": "id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        },
+        {
+          "name": "tolerance",
+          "type": "length",
+          "required": false,
+          "default": "1mm"
+        },
+        {
+          "name": "deep",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "include_hidden",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "within_id",
+          "type": "entity_id",
+          "required": false,
+          "kind": "container"
+        }
+      ]
+    },
+    {
+      "name": "find_entities",
+      "description": "Search entities by type, name, tag or material. Looks in the active context, or inside a group/component with within_id; recursive also looks inside nested groups and components. name matches group/component names (case-insensitive substring). Positions and bounds are model coordinates (inside within_id, as placed by that copy).",
+      "mutates": false,
+      "params": [
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "face",
+            "edge",
+            "group",
+            "component_instance",
+            "construction_line",
+            "construction_point",
+            "dimension",
+            "text",
+            "section_plane",
+            "image"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "material",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "within_id",
+          "type": "entity_id",
+          "required": false,
+          "kind": "container"
+        },
+        {
+          "name": "recursive",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "default": 100,
+          "min": 1
+        },
+        {
+          "name": "offset",
+          "type": "integer",
+          "required": false,
+          "default": 0,
+          "min": 0
+        }
+      ]
+    },
+    {
+      "name": "follow_me",
+      "description": "Follow Me: extrude a face along a path of connected edges (path_ids, in order). The path usually starts on the face plane.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "face_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "face"
+        },
+        {
+          "name": "path_ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "edge"
+        }
+      ]
+    },
+    {
+      "name": "get_camera",
+      "description": "Current camera: eye, target, up, projection and field of view (degrees).",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "get_entity",
+      "description": "Full details of one entity: face vertices, holes and slope (degrees from horizontal), edge endpoints and faces, group/component axes, scale and children. Model coordinates, unless the result says coordinates: \"local\" (inside a component with several copies).",
+      "mutates": false,
+      "params": [
+        {
+          "name": "id",
+          "type": "entity_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "get_model_info",
+      "description": "Model summary: title, file path, the model display unit, the protocol unit, Pro status, entity counts in the active context, overall bounds and the active editing path.",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "get_selection",
+      "description": "Entities currently selected in SketchUp.",
+      "mutates": false,
+      "params": [
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "default": 100,
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "intersect_faces",
+      "description": "Intersect Faces: add edges where the given entities cross the targets. Targets default to everything else in the same context (\"with model\"). Returns the new edges.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing"
+        },
+        {
+          "name": "with_ids",
+          "type": "entity_ids",
+          "required": false,
+          "kind": "drawing"
+        }
+      ]
+    },
+    {
+      "name": "list_commands",
+      "description": "List every command with its description, whether it modifies the model and its parameters.",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "list_components",
+      "description": "Component definitions in the model (group and image definitions are left out).",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "list_materials",
+      "description": "All materials with color, opacity (alpha 0-1) and whether they use a texture.",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "list_proposals",
+      "description": "Design proposals in the model (from the proposal parameter of the tools that create groups, components, tags and scenes). For each one: its pieces and how many show, visibility (visible, hidden, partial or empty), the ids of its pieces, its tags with their visibility, and its scenes.",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "list_scenes",
+      "description": "All scenes, marking the one currently selected, with the tags each one hides (hidden_tags is null when the scene does not save tag visibility).",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "list_tags",
+      "description": "All tags with their visibility and color. \"Layer0\" is SketchUp's \"Untagged\".",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "load_component",
+      "description": "Load a component from a .skp file on this computer (a tree, a person or furniture downloaded from 3D Warehouse, a library item...) and place it. path is the full path of the .skp; a file loaded before is reused. position and rotation work as in place_component; without position the component is only loaded (see list_components). size is its width, depth and height, to check the scale.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "position",
+          "type": "point",
+          "required": false
+        },
+        {
+          "name": "rotation",
+          "type": "angle",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "move_entities",
+      "description": "Move entities by a displacement [dx, dy, dz]. Coordinates are model coordinates, also for entities inside groups; local: true reads them in the axes of the group or component that holds the entities.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing"
+        },
+        {
+          "name": "vector",
+          "type": "displacement",
+          "required": true
+        },
+        {
+          "name": "local",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "offset_face",
+      "description": "Offset every loop of a face, like the Offset tool. Positive distance offsets inward (the face shrinks and holes grow), negative outward. The new loops are drawn on the face plane and split it.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "face_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "face"
+        },
+        {
+          "name": "distance",
+          "type": "length",
+          "required": true,
+          "nonzero": true
+        }
+      ]
+    },
+    {
+      "name": "outer_shell",
+      "description": "Outer shell of two or more solids: merges them and removes everything inside. Works in every SketchUp edition. The result is a new group that keeps the first one's name, tag and material; replaced_ids lists the ids that no longer exist.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "container",
+          "min": 2
+        }
+      ]
+    },
+    {
+      "name": "ping",
+      "description": "Health check. Returns the extension and SketchUp versions, whether SketchUp is Pro and the length unit used for plain numbers (protocol_units).",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "place_component",
+      "description": "Place a new instance of an existing component definition. position is where the component's insertion point goes (for components made with create_component, the min corner of its bounds), and rotation (degrees) turns it around the vertical axis through that point, not around its center. To turn it about its center, use rotate_entities afterwards with center = the middle of its bounds.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "definition",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "position",
+          "type": "point",
+          "required": true
+        },
+        {
+          "name": "rotation",
+          "type": "angle",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "purge_proposal",
+      "description": "Delete a discarded design proposal in one step: every group and component instance marked with it (at any depth), its tags and its scenes. Component definitions left with no instances go too. Anything else on its tags (from another proposal or the existing model) moves to Untagged: moved_to_untagged counts it, so review it. Ask the user first. One undo step.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "push_pull",
+      "description": "Push/pull a face along its normal. Positive distance extrudes towards the normal, negative pushes against it (pushing through a solid cuts a hole). copy: true keeps the original face, like holding Ctrl. as_group: true leaves the face untouched and extrudes a copy of it (holes included) into a new group of the active context, also for a face inside a group: the way to add volume without merging with what is there.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "face_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "face"
+        },
+        {
+          "name": "distance",
+          "type": "length",
+          "required": true,
+          "nonzero": true
+        },
+        {
+          "name": "copy",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "as_group",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "doc": "Name of the design proposal this belongs to (e.g. \"Propuesta B\"). It is stored on what the call creates, so list_proposals and purge_proposal find it."
+        }
+      ]
+    },
+    {
+      "name": "rotate_entities",
+      "description": "Rotate entities around the axis that passes through center. Angle in degrees, counter-clockwise when looking down the axis (default axis: vertical). Coordinates are model coordinates, also for entities inside groups; local: true reads them in the axes of the group or component that holds the entities.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing"
+        },
+        {
+          "name": "center",
+          "type": "point",
+          "required": true
+        },
+        {
+          "name": "axis",
+          "type": "vector",
+          "required": false,
+          "default": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "angle",
+          "type": "angle",
+          "required": true
+        },
+        {
+          "name": "local",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "scale_entities",
+      "description": "Scale entities from origin, along the model axes. factor is one number (uniform) or [sx, sy, sz]. Coordinates are model coordinates, also for entities inside groups; local: true reads them in the axes of the group or component that holds the entities.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing"
+        },
+        {
+          "name": "origin",
+          "type": "point",
+          "required": true
+        },
+        {
+          "name": "factor",
+          "type": "scale",
+          "required": true
+        },
+        {
+          "name": "local",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "set_camera",
+      "description": "Place the camera. fov (degrees) only applies to perspective cameras; perspective: false switches to parallel projection.",
+      "mutates": false,
+      "params": [
+        {
+          "name": "eye",
+          "type": "point",
+          "required": true
+        },
+        {
+          "name": "target",
+          "type": "point",
+          "required": true
+        },
+        {
+          "name": "up",
+          "type": "vector",
+          "required": false,
+          "default": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "fov",
+          "type": "number",
+          "required": false,
+          "min": 1,
+          "max": 120
+        },
+        {
+          "name": "perspective",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "set_selection",
+      "description": "Replace the selection with the given entities. An empty list clears it.",
+      "mutates": false,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing",
+          "min": 0
+        }
+      ]
+    },
+    {
+      "name": "set_standard_view",
+      "description": "Look at the model from a standard view (iso, top, bottom, front, back, left, right), then zoom to fit everything unless zoom_extents is false.",
+      "mutates": false,
+      "params": [
+        {
+          "name": "view",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "iso",
+            "top",
+            "bottom",
+            "front",
+            "back",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "zoom_extents",
+          "type": "boolean",
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "set_tag_visibility",
+      "description": "Show or hide a tag.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "solid_intersect",
+      "description": "Solid intersect: keeps only the volume shared by target and tool (SketchUp Pro). The result is a new group with a new id; it keeps the target's name, tag and material, and replaced_ids lists the ids that no longer exist.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "target_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        },
+        {
+          "name": "tool_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        }
+      ]
+    },
+    {
+      "name": "solid_split",
+      "description": "Solid split: splits target and tool into their shared part and both leftovers (SketchUp Pro).",
+      "mutates": true,
+      "params": [
+        {
+          "name": "target_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        },
+        {
+          "name": "tool_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        }
+      ]
+    },
+    {
+      "name": "solid_subtract",
+      "description": "Solid subtract: target minus tool (SketchUp Pro). The tool is consumed. The result is a new group with a new id; it keeps the target's name, tag and material, and replaced_ids lists the ids that no longer exist.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "target_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        },
+        {
+          "name": "tool_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        }
+      ]
+    },
+    {
+      "name": "solid_trim",
+      "description": "Solid trim: cuts tool out of target but keeps the tool (SketchUp Pro). The result is a new group with a new id; it keeps the target's name, tag and material, and replaced_ids lists the ids that no longer exist.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "target_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        },
+        {
+          "name": "tool_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        }
+      ]
+    },
+    {
+      "name": "solid_union",
+      "description": "Solid union of target and tool (SketchUp Pro). Both are replaced by the result. The result is a new group with a new id; it keeps the target's name, tag and material, and replaced_ids lists the ids that no longer exist.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "target_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        },
+        {
+          "name": "tool_id",
+          "type": "entity_id",
+          "required": true,
+          "kind": "container"
+        }
+      ]
+    },
+    {
+      "name": "undo",
+      "description": "Undo the last step in the model. Every command that modifies the model is exactly one step.",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "update_scene",
+      "description": "Update an existing scene without deleting it. camera, tags and style store the current camera, tag visibility and style in the scene; show_tags and hide_tags change only those tags in the scene, leaving the model's current visibility alone; new_name renames it.",
+      "mutates": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "camera",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "tags",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "style",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "show_tags",
+          "type": "strings",
+          "required": false
+        },
+        {
+          "name": "hide_tags",
+          "type": "strings",
+          "required": false
+        },
+        {
+          "name": "new_name",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "zoom_extents",
+      "description": "Zoom to fit the whole model.",
+      "mutates": false,
+      "params": [
+
+      ]
+    },
+    {
+      "name": "zoom_to_entities",
+      "description": "Zoom to fit the given entities.",
+      "mutates": false,
+      "params": [
+        {
+          "name": "ids",
+          "type": "entity_ids",
+          "required": true,
+          "kind": "drawing"
+        }
+      ]
+    }
+  ]
+}

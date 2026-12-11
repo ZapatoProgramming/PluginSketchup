@@ -1,0 +1,40 @@
+{
+  "manifest_version": "0.3",
+  "name": "sketchup-agent-bridge",
+  "display_name": "SketchUp",
+  "version": "0.0.0",
+  "description": "Permite que Claude dibuje, modifique y vea tu modelo de SketchUp.",
+  "long_description": "Conecta Claude con SketchUp 2026 a través de la extensión Agent Bridge. Claude puede dibujar formas, empujar/tirar caras, mover y agrupar, pintar, organizar etiquetas y escenas, mover la cámara y tomar capturas para revisar su trabajo. Requiere instalar en SketchUp la extensión Agent Bridge (agent_bridge.rbz). Todo ocurre en tu computadora: la conexión con SketchUp no sale a la red.",
+  "author": {
+    "name": "Agent Bridge"
+  },
+  "keywords": ["sketchup", "3d", "arquitectura", "modelado"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "SKETCHUP_PORT": "${user_config.port}"
+      }
+    }
+  },
+  "user_config": {
+    "port": {
+      "type": "number",
+      "title": "Puerto de SketchUp",
+      "description": "El puerto de la extensión Agent Bridge en SketchUp. Cámbialo solo si también lo cambiaste en SketchUp (Extensiones > Agent Bridge > Puerto…).",
+      "default": 9876,
+      "min": 1024,
+      "max": 65535,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}

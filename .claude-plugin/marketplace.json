@@ -1,0 +1,12 @@
+{
+  "name": "sketchup-agent-bridge",
+  "owner": { "name": "Agent Bridge" },
+  "metadata": { "description": "Claude drives the SketchUp model you have open, through the Agent Bridge extension." },
+  "plugins": [
+    {
+      "name": "sketchup",
+      "source": "./plugins/claude-code",
+      "description": "Draw, change and look at your SketchUp model live: the SketchUp tools, a modeling skill, and a design-partner skill that proposes options like an architect colleague."
+    }
+  ]
+}
